@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>เกมแยกขยะตามกอง</title>
+
+<style>
+body {
+    font-family: sans-serif;
+    background: #f2f2f2;
+    text-align: center;
+}
+
+.card {
+    width: 180px;
+    height: 100px;
+    background: white;
+    margin: 20px auto;
+    border-radius: 12px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: grab;
+}
+
+.piles {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pile {
+    width: 140px;
+    height: 120px;
+    border-radius: 10px;
+    padding: 10px;
+    color: white;
+    font-weight: bold;
+}
+
+.pile small {
+    display: block;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+#wet { background: green; }
+#recycle { background: blue; }
+#danger { background: red; }
+#general { background: gray; }
+</style>
+</head>
+
+<body>
+
+<h1>🃏 เกมแยกขยะตามกอง</h1>
+
+<div class="card" id="card" draggable="true"></div>
+
+<div class="piles">
+    <div class="pile" id="wet" ondrop="drop('เปียก')" ondragover="allowDrop(event)">
+        🟢 เปียก
+        <small id="wetCount">0</small>
+    </div>
+    <div class="pile" id="recycle" ondrop="drop('รีไซเคิล')" ondragover="allowDrop(event)">
+        🔵 รีไซเคิล
+        <small id="recycleCount">0</small>
+    </div>
+    <div class="pile" id="danger" ondrop="drop('อันตราย')" ondragover="allowDrop(event)">
+        🔴 อันตราย
+        <small id="dangerCount">0</small>
+    </div>
+    <div class="pile" id="general" ondrop="drop('ทั่วไป')" ondragover="allowDrop(event)">
+        ⚫ ทั่วไป
+        <small id="generalCount">0</small>
+    </div>
+</div>
+
+<p id="result"></p>
+
+<script>
+const wastes = [
+    { name: "เศษอาหาร", type: "เปียก" },
+    { name: "เปลือกผลไม้", type: "เปียก" },
+    { name: "ขวดน้ำพลาสติก", type: "รีไซเคิล" },
+    { name: "กระป๋องอลูมิเนียม", type: "รีไซเคิล" },
+    { name: "ถ่านไฟฉาย", type: "อันตราย" },
+    { name: "สเปรย์", type: "อันตราย" },
+    { name: "กล่องโฟมเปื้อน", type: "ทั่วไป" },
+    { name: "ซองขนม", type: "ทั่วไป" }
+];
+
+let current = {};
+let count = {
+    "เปียก": 0,
+    "รีไซเคิล": 0,
+    "อันตราย": 0,
+    "ทั่วไป": 0
+};
+
+function drawCard() {
+    current = wastes[Math.floor(Math.random() * wastes.length)];
+    document.getElementById("card").innerText = current.name;
+    document.getElementById("result").innerText = "";
+}
+
+function allowDrop(event) {
+    event.preventDefault();
+}
+
+function drop(type) {
+    if (type === current.type) {
+        document.getElementById("result").innerText = "✅ แยกถูกต้อง!";
+        count[type]++;
+        document.getElementById(typeMap(type)).innerText = count[type];
+    } else {
+        document.getElementById("result").innerText =
+            "❌ ผิด! ขยะนี้คือ " + current.type;
+    }
+    drawCard();
+}
+
+function typeMap(type) {
+    if (type === "เปียก") return "wetCount";
+    if (type === "รีไซเคิล") return "recycleCount";
+    if (type === "อันตราย") return "dangerCount";
+    return "generalCount";
+}
+
+drawCard();
+</script>
+
+</body>
+</html>
